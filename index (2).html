@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0c0d10" />
+<title>Turbo Tap Racing – Free Racing Clicker Game</title>
+<meta name="description" content="Tap to rev, buy upgrades, hire a pit crew, unlock faster cars and win drag races in this free racing clicker game." />
+<!-- Google AdSense -->
+<meta name="google-adsense-account" content="ca-pub-3583893690766775">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3583893690766775" crossorigin="anonymous"></script>
+<style>
+:root{--bg:#121417;--panel:#17191e;--line:#2a2f37;--neon:#39ff88;--pink:#ff2bd6;--cyan:#22e4ff;--yel:#ffd23f;--red:#ff3b4f;--txt:#eef2f6;--mut:#8b95a3;--car:#9aa3ad}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#0a0b0d;color:var(--txt);font:15px/1.3 system-ui,-apple-system,Roboto,sans-serif;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:560px;margin:0 auto;background:var(--bg)}
+.top{display:flex;gap:6px;padding:10px 10px 8px;padding-top:max(10px,env(safe-area-inset-top));background:#0c0d10;border-bottom:2px solid var(--neon);box-shadow:0 2px 14px rgba(57,255,136,.35);flex-shrink:0}
+.stat{flex:1;text-align:center;min-width:0}
+.stat small{display:block;font-size:12px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+.stat b{display:block;font-size:20px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat.cash b{color:var(--neon);text-shadow:0 0 10px rgba(57,255,136,.6);font-size:24px}
+#stage{flex:1;min-height:200px;position:relative;overflow:hidden;background:
+ repeating-linear-gradient(90deg,transparent 0 40px,rgba(255,255,255,.015) 40px 41px),
+ linear-gradient(180deg,#1a1d22,#202329 60%,#1a1d22)}
+#stage::before{content:"";position:absolute;left:0;right:0;top:62%;height:6px;background:repeating-linear-gradient(90deg,var(--yel) 0 34px,transparent 34px 64px);opacity:.55;animation:road .6s linear infinite}
+@keyframes road{to{background-position:-64px 0}}
+#car{position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);width:min(84vw,360px);background:none;border:0;padding:20px 0}
+#car svg{width:100%;display:block;filter:drop-shadow(0 0 16px color-mix(in srgb,var(--car) 55%,transparent))}
+#car:active svg{transform:scale(.96)}
+.shake{animation:shake .18s}
+@keyframes shake{0%,100%{transform:translate(-50%,-55%)}25%{transform:translate(calc(-50% - 5px),-54%) rotate(-1.5deg)}75%{transform:translate(calc(-50% + 5px),-56%) rotate(1.5deg)}}
+.float{position:absolute;pointer-events:none;color:var(--neon);font-weight:900;font-size:22px;text-shadow:0 0 8px rgba(57,255,136,.8);animation:up .9s ease-out forwards;transform:translate(-50%,-50%);white-space:nowrap}
+.float.nos{color:var(--cyan);text-shadow:0 0 8px var(--cyan)}
+@keyframes up{to{opacity:0;margin-top:-90px}}
+.hud{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.carname{position:absolute;top:10px;left:0;right:0;text-align:center;color:var(--mut);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.btn{min-height:48px;padding:0 18px;border-radius:14px;border:2px solid var(--pink);background:#2a1426;font-weight:800;letter-spacing:.04em;box-shadow:0 0 12px rgba(255,43,214,.35)}
+.btn:disabled{border-color:var(--line);background:#1d2026;box-shadow:none;color:var(--mut)}
+.pill{padding:8px 12px;border-radius:99px;background:rgba(34,228,255,.15);border:1px solid var(--cyan);color:var(--cyan);font-weight:800;font-size:14px}
+.pill[hidden]{display:none}
+#bubble{position:absolute;width:72px;height:72px;border-radius:50%;border:3px solid var(--cyan);background:radial-gradient(circle at 35% 30%,#bff6ff,#22e4ff 40%,#0a6d80);color:#032;font-weight:900;font-size:13px;box-shadow:0 0 24px var(--cyan);animation:pulse 1s ease-in-out infinite;z-index:5}
+#bubble[hidden]{display:none}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.tabs{display:flex;background:#0c0d10;border-top:1px solid var(--line);flex-shrink:0}
+.tabs button{flex:1;min-height:48px;border:0;background:none;color:var(--mut);font-weight:700;font-size:14px;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--txt);border-bottom-color:var(--neon)}
+#panel{height:38vh;height:38dvh;overflow-y:auto;background:var(--panel);padding:8px;flex-shrink:0;-webkit-overflow-scrolling:touch}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;width:100%;text-align:left;min-height:60px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:#1e2127}
+.item:not(:disabled){border-color:rgba(57,255,136,.55)}
+.item:disabled{opacity:.45;cursor:default}
+.item b{font-size:16px}
+.item small{color:var(--mut);font-size:13px}
+.item .cost{grid-row:1/3;grid-column:2;text-align:right;font-weight:800;color:var(--neon)}
+.item .cost small{display:block;font-weight:500}
+.item.own{border-color:var(--cyan)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:0 0 6px currentColor}
+.ad{border:1px dashed rgba(255,255,255,.12);border-radius:8px;color:var(--mut);background:var(--bg);font-size:12px;display:flex;align-items:center;justify-content:center;letter-spacing:.1em;text-transform:uppercase}
+.adbox{min-height:100px;margin-top:10px}
+.adbar{width:320px;max-width:100%;height:50px;margin:4px auto;margin-bottom:max(4px,env(safe-area-inset-bottom));flex-shrink:0}
+.set{display:flex;flex-direction:column;gap:10px}
+.set .row{display:flex;gap:8px;flex-wrap:wrap}
+.set .btn{flex:1;border-color:var(--cyan);background:#13262b;box-shadow:none}
+.set .btn.danger{border-color:var(--red);background:#2b1519}
+textarea{width:100%;min-height:70px;background:#0e1013;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px;font:12px ui-monospace,monospace;user-select:text;-webkit-user-select:text}
+.msg{color:var(--mut);font-size:13px;min-height:18px}
+.ov{position:fixed;inset:0;background:rgba(5,6,8,.92);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+.ov[hidden]{display:none}
+.lights{display:flex;gap:14px;padding:12px 16px;background:#0c0d10;border-radius:40px;border:2px solid var(--line)}
+.lights i{width:46px;height:46px;border-radius:50%;background:#262a31}
+.lights i.r{background:var(--red);box-shadow:0 0 22px var(--red)}
+.lights i.y{background:var(--yel);box-shadow:0 0 22px var(--yel)}
+.lights i.g{background:var(--neon);box-shadow:0 0 22px var(--neon)}
+#rMsg{font-size:22px;font-weight:900;text-align:center;min-height:56px}
+.track{width:min(90vw,440px)}
+.lane{position:relative;height:34px;border-radius:10px;background:#1e2127;margin:6px 0;overflow:hidden}
+.lane span{position:absolute;left:10px;top:7px;font-size:13px;font-weight:700;z-index:1}
+.lane div{height:100%;width:0;background:linear-gradient(90deg,transparent,var(--neon))}
+.lane.ai div{background:linear-gradient(90deg,transparent,var(--red))}
+#rTap{width:min(70vw,260px);height:min(70vw,260px);border-radius:50%;border:4px solid var(--neon);background:radial-gradient(circle,rgba(57,255,136,.25),rgba(57,255,136,.05));font-size:34px;font-weight:900;box-shadow:0 0 30px rgba(57,255,136,.4)}
+#rTap:active{transform:scale(.95)}
+.conf{background:#1e2127;border:1px solid var(--red);border-radius:12px;padding:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.conf[hidden]{display:none}
+.infoBtn{flex:0 0 44px;min-height:44px;align-self:center;border-radius:50%;border:2px solid var(--cyan);background:#13262b;color:var(--cyan);font-weight:900;font-size:18px;box-shadow:0 0 10px rgba(34,228,255,.35)}
+.info{position:fixed;inset:0;z-index:30;background:rgba(5,6,8,.94);display:flex;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+.info[hidden]{display:none}
+.info .box{width:100%;max-width:560px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--cyan);border-radius:16px;box-shadow:0 0 24px rgba(34,228,255,.25);overflow:hidden}
+.info .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 8px 16px;border-bottom:1px solid var(--line)}
+.info .bar h2{margin:0;font-size:18px}
+.info .body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px 16px;user-select:text;-webkit-user-select:text;line-height:1.5}
+.info h3{margin:16px 0 4px;font-size:15px;color:var(--neon)}
+.info p,.info ul{margin:6px 0;color:var(--txt)}
+.info ul{padding-left:20px}
+.info li{margin:4px 0}
+.foot{flex-shrink:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:4px;font-size:12px;color:var(--mut);padding:0 6px}
+.acts{display:flex;gap:8px;margin-left:auto}
+.btn.share{border-color:var(--cyan);background:#13262b;box-shadow:0 0 12px rgba(34,228,255,.35)}
+.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:40;background:#0c0d10;border:1px solid var(--neon);color:var(--txt);font-weight:700;padding:10px 16px;border-radius:12px;box-shadow:0 0 16px rgba(57,255,136,.35);max-width:90vw;text-align:center;animation:toast 2.6s ease forwards;pointer-events:none}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,10px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.shareBox{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:40;width:min(92vw,440px);background:var(--panel);border:1px solid var(--cyan);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 24px rgba(34,228,255,.25)}
+.shareBox p{margin:0;font-size:13px;color:var(--mut)}
+.shareBox .btn{align-self:flex-end;min-height:44px}
+.daily{position:fixed;inset:0;z-index:25;background:rgba(5,6,8,.92);display:flex;align-items:center;justify-content:center;padding:16px}
+.daily .box{width:100%;max-width:440px;background:var(--panel);border:2px solid var(--yel);border-radius:18px;padding:18px 16px;text-align:center;box-shadow:0 0 30px rgba(255,210,63,.3);animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.daily h2{margin:0;font-size:22px;color:var(--yel);text-shadow:0 0 12px rgba(255,210,63,.5)}
+.daily .sub{margin:6px 0 14px;color:var(--mut);font-size:13px}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}
+.day{border:1px solid var(--line);background:#1e2127;border-radius:10px;padding:8px 2px;display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mut)}
+.day b{font-size:14px;color:var(--txt);white-space:nowrap}
+.day.done{border-color:var(--neon);color:var(--neon)}
+.day.now{border:2px solid var(--yel);background:#2a2614;color:var(--yel);box-shadow:0 0 14px rgba(255,210,63,.4)}
+.day.d7{grid-column:span 2}
+.daily .claim{width:100%;min-height:56px;font-size:18px;border-color:var(--yel);background:#2a2614;box-shadow:0 0 16px rgba(255,210,63,.45)}
+.stat.cash b.boom{animation:boom .7s ease}
+@keyframes boom{30%{transform:scale(1.35);color:var(--yel);text-shadow:0 0 18px var(--yel)}}
+.float.gold{color:var(--yel);text-shadow:0 0 10px var(--yel);font-size:30px}
+.foot a,.foot button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 4px;color:var(--mut);text-decoration:underline;background:none;border:0;font:inherit}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="stat cash"><small>Cash</small><b id="cash">$0</b></div>
+    <div class="stat"><small>Per tap</small><b id="pt">$1</b></div>
+    <div class="stat"><small>Per sec</small><b id="ps">$0</b></div>
+    <button class="infoBtn" id="infoBtn" aria-label="About and how to play" aria-controls="info">?</button>
+  </header>
+
+  <div id="stage">
+    <p class="carname" id="carName">Rusty Hatchback</p>
+    <button id="car" aria-label="Tap the car to earn cash">
+      <svg viewBox="0 0 200 96" aria-hidden="true">
+        <ellipse cx="100" cy="86" rx="92" ry="6" fill="var(--car)" opacity=".35"/>
+        <path d="M8 62 L18 44 L58 38 L84 20 L134 20 L160 38 L188 44 L193 62 Q193 72 185 72 L14 72 Q6 72 8 62Z" fill="var(--car)" stroke="#0008" stroke-width="2"/>
+        <path d="M90 26 L130 26 L148 38 L80 38Z" fill="#0c1a24" stroke="#22e4ff" stroke-width="1.5"/>
+        <rect x="22" y="50" width="160" height="5" rx="2" fill="#fff" opacity=".55"/>
+        <rect x="181" y="46" width="9" height="6" rx="2" fill="#ffd23f"/>
+        <rect x="9" y="48" width="7" height="6" rx="2" fill="#ff3b4f"/>
+        <path d="M150 20 L176 18 L176 24 L152 26Z" fill="#111"/>
+        <g fill="#111" stroke="#444" stroke-width="3"><circle cx="50" cy="72" r="15"/><circle cx="152" cy="72" r="15"/></g>
+        <g fill="#9aa3ad"><circle cx="50" cy="72" r="6"/><circle cx="152" cy="72" r="6"/></g>
+      </svg>
+    </button>
+    <button id="bubble" hidden aria-label="Nitro: double earnings">NITRO</button>
+    <div class="hud">
+      <span class="pill" id="nos" hidden>NITRO 2x</span>
+      <div class="acts">
+        <button class="btn share" id="shareBtn" aria-label="Share your score">SHARE</button>
+        <button class="btn" id="raceBtn">RACE</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="on" data-tab="tap">Upgrades</button>
+    <button data-tab="crew">Pit crew</button>
+    <button data-tab="garage">Garage</button>
+    <button data-tab="set">Settings</button>
+  </nav>
+
+  <div id="panel">
+    <div class="list" id="tap"></div>
+    <div class="list" id="crew" hidden></div>
+    <div class="ad adbox" id="shopAd">
+      <!-- Paste Google AdSense ad unit code here -->
+      <!-- <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3583893690766775" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script> -->
+      Ad space
+    </div>
+    <div class="list" id="garage" hidden></div>
+    <div class="set" id="set" hidden>
+      <div class="row"><button class="btn" id="mute">Sound: on</button></div>
+      <div class="row"><button class="btn" id="exp">Export save</button><button class="btn" id="imp">Import save</button></div>
+      <textarea id="code" placeholder="Paste a save code here, then tap Import save"></textarea>
+      <p class="msg" id="setMsg"></p>
+      <div class="row"><button class="btn danger" id="reset">Reset game</button></div>
+      <div class="conf" id="conf" hidden>
+        <span>Erase all progress?</span>
+        <button class="btn danger" id="yes">Yes, reset</button>
+        <button class="btn" id="no">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span>© 2026 Turbo Tap Racing</span><span aria-hidden="true">·</span><button id="aboutLink" aria-controls="info" aria-label="About &amp; How to Play">About</button><span aria-hidden="true">·</span><a href="privacy.html">Privacy Policy</a><span aria-hidden="true">·</span><a href="mailto:ryder.hernandez10@gmail.com">Contact</a>
+  </footer>
+
+  <div class="ad adbar">
+    <!-- Paste Google AdSense ad unit code here -->
+    <!-- <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3583893690766775" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script> -->
+    Ad space
+  </div>
+</div>
+
+<div class="info" id="info" role="dialog" aria-modal="true" aria-labelledby="infoTitle" hidden>
+  <div class="box">
+    <div class="bar">
+      <h2 id="infoTitle">About &amp; How to Play</h2>
+      <button class="btn" id="infoClose">Close</button>
+    </div>
+    <div class="body">
+      <h3>What is Turbo Tap Racing?</h3>
+      <p>Turbo Tap Racing is a free racing clicker game you play right in your browser. Start with a rusty hatchback, rev it up for cash, and build a garage of faster cars, from a Street Tuner to a Hypercar.</p>
+      <h3>How to play</h3>
+      <ul>
+        <li><b>Tap the car</b> to earn cash. Each tap pays your <b>$/tap</b>; <b>$/sec</b> is what you earn automatically, even while you're not tapping.</li>
+        <li><b>Upgrades</b> raise your cash per tap. The <b>Pit crew</b> tab hires helpers who raise your cash per second.</li>
+        <li><b>Garage</b> cars multiply all your earnings, both tap and per-second.</li>
+        <li><b>Drag race:</b> tap RACE and wait for the green light. Launch within 0.3 seconds of green for a perfect launch, which doubles the prize. Then tap as fast as you can for 5 seconds to beat your rival.</li>
+        <li><b>Nitro bubble:</b> when it floats onto the screen, tap it for 2x earnings for 30 seconds.</li>
+      </ul>
+      <h3>Tips for fast progress</h3>
+      <ul>
+        <li>Buy Better Tires early; it's the cheapest boost to every tap.</li>
+        <li>Get the Pit Crew going so cash keeps coming in on its own.</li>
+        <li>Save up for the Street Tuner at $5K for a 1.5x boost to everything.</li>
+        <li>Race every time the cooldown ends; wins pay out a big chunk of cash.</li>
+      </ul>
+      <h3>Daily rewards &amp; sharing</h3>
+      <ul>
+        <li><b>Daily Garage Bonus:</b> open the game once a day to claim free cash. The bonus grows over a 7-day streak, and Day 7 adds 2x nitro for 60 seconds. Miss a day and the streak starts again at Day 1.</li>
+        <li><b>Share:</b> tap SHARE to send your $/sec and best car to a friend and dare them to beat it.</li>
+      </ul>
+      <h3>Saving</h3>
+      <p>Your progress auto-saves on this device. To back it up or move it to another device, open Settings, tap Export save and keep the code somewhere safe; paste it back with Import save.</p>
+    </div>
+  </div>
+</div>
+
+<div class="daily" id="daily" role="dialog" aria-modal="true" aria-labelledby="dailyTitle" hidden>
+  <div class="box">
+    <h2 id="dailyTitle">Daily Garage Bonus</h2>
+    <p class="sub" id="dailySub">Come back every day to grow your streak.</p>
+    <div class="days" id="days"></div>
+    <button class="btn claim" id="claim">CLAIM</button>
+  </div>
+</div>
+
+<div class="shareBox" id="shareBox" hidden>
+  <p>Copy this and send it to a friend:</p>
+  <textarea id="shareText" readonly></textarea>
+  <button class="btn share" id="shareClose">Close</button>
+</div>
+
+<div class="ov" id="race" hidden>
+  <div class="lights"><i></i><i></i><i></i></div>
+  <p id="rMsg">Get ready…</p>
+  <div class="track">
+    <div class="lane"><span>You</span><div id="pBar"></div></div>
+    <div class="lane ai"><span>Rival</span><div id="aBar"></div></div>
+  </div>
+  <button id="rTap">TAP</button>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const TAP=[["Better Tires",10,1,"Grip it and rip it"],["Turbo Kit",120,6,"Spool up"],["Nitro Button",1300,30,"Push to pass"],["Launch Control",14000,150,"Perfect starts"]];
+const CREW=[["Pit Crew",15,.5],["Car Wash",110,3],["Tuning Shop",1200,14],["Sponsor Deal",13000,70],["Racing Team",140000,380],["Speedway",1.5e6,2000]];
+const CARS=[["Rusty Hatchback",0,1,"#9aa3ad"],["Street Tuner",5000,1.5,"#22e4ff"],["Muscle Car",75000,2,"#ff8a1f"],["Supercar",1e6,3,"#ff2b4a"],["Hypercar",2.5e7,5,"#b84dff"]];
+const KEY="turboTapRacing";
+const fresh=()=>({cash:0,t:[0,0,0,0],c:[0,0,0,0,0,0],cars:[1,0,0,0,0],car:0,race:0,nitro:0,mute:false,lastClaimDate:"",streak:0});
+let S=fresh();
+
+function merge(o){
+  const n=fresh();
+  if(!o||typeof o!=="object")return n;
+  const num=v=>typeof v==="number"&&isFinite(v)&&v>=0?v:0;
+  n.cash=num(o.cash);
+  ["t","c","cars"].forEach(k=>{if(Array.isArray(o[k]))n[k]=n[k].map((d,i)=>Math.floor(num(o[k][i])))});
+  n.cars[0]=1;
+  n.car=n.cars[o.car]?o.car|0:0;
+  n.race=num(o.race);n.nitro=num(o.nitro);n.mute=!!o.mute;
+  n.lastClaimDate=typeof o.lastClaimDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(o.lastClaimDate)?o.lastClaimDate:"";
+  n.streak=Math.min(7,Math.floor(num(o.streak)));
+  return n;
+}
+try{const raw=localStorage.getItem(KEY);if(raw)S=merge(JSON.parse(raw))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* numbers */
+const SUF=["","K","M","B","T","Qa","Qi"];
+function fmt(n){
+  if(n<1000)return n<10&&n%1?(Math.floor(n*10)/10).toString():Math.floor(n).toString();
+  let i=0;while(n>=1000&&i<SUF.length-1){n/=1000;i++}
+  return (n<100?n.toFixed(n<10?2:1):Math.floor(n))+SUF[i];
+}
+const $f=n=>"$"+fmt(n);
+const cost=(b,n)=>Math.ceil(b*Math.pow(1.15,n));
+
+/* economy */
+const nitroOn=()=>Date.now()<S.nitro;
+function mult(){let m=1;CARS.forEach((c,i)=>{if(S.cars[i])m=Math.max(m,c[2])});return m*(nitroOn()?2:1)}
+const perTap=()=>(1+TAP.reduce((s,u,i)=>s+S.t[i]*u[2],0))*mult();
+const baseSec=()=>CREW.reduce((s,u,i)=>s+S.c[i]*u[2],0);
+const perSec=()=>baseSec()*mult();
+
+/* sound */
+let ac;
+function beep(f,d,type){
+  if(S.mute)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+    o.type=type||"square";o.frequency.value=f;
+    g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d);
+  }catch(e){}
+}
+
+/* shop build */
+function mk(parent,html,fn){const b=document.createElement("button");b.className="item";b.innerHTML=html;b.onclick=fn;parent.appendChild(b);return b}
+const tapBtns=TAP.map((u,i)=>mk($("tap"),`<b>${u[0]}</b><span class="cost"></span><small></small>`,()=>{
+  const c=cost(u[1],S.t[i]);if(S.cash<c)return;S.cash-=c;S.t[i]++;beep(660,.08);ui();
+}));
+const crewBtns=CREW.map((u,i)=>mk($("crew"),`<b>${u[0]}</b><span class="cost"></span><small></small>`,()=>{
+  const c=cost(u[1],S.c[i]);if(S.cash<c)return;S.cash-=c;S.c[i]++;beep(520,.08);ui();
+}));
+const carBtns=CARS.map((u,i)=>mk($("garage"),`<b><i class="sw" style="background:${u[3]};color:${u[3]}"></i>${u[0]}</b><span class="cost"></span><small>x${u[2]} earnings, forever</small>`,()=>{
+  if(S.cars[i]){S.car=i;paint();ui();return}
+  if(S.cash<u[1])return;S.cash-=u[1];S.cars[i]=1;S.car=i;beep(880,.2,"sawtooth");paint();ui();
+}));
+function paint(){document.documentElement.style.setProperty("--car",CARS[S.car][3]);$("carName").textContent=CARS[S.car][0]}
+
+/* ui */
+function ui(){
+  const m=mult();
+  $("cash").textContent=$f(S.cash);
+  $("pt").textContent=$f(perTap());
+  $("ps").textContent=$f(perSec());
+  TAP.forEach((u,i)=>{const c=cost(u[1],S.t[i]),b=tapBtns[i];
+    b.disabled=S.cash<c;
+    b.querySelector(".cost").innerHTML=$f(c)+"<small>Lv "+S.t[i]+"</small>";
+    b.querySelector("small").textContent="+"+$f(u[2]*m)+" per tap · "+u[3];});
+  CREW.forEach((u,i)=>{const c=cost(u[1],S.c[i]),b=crewBtns[i];
+    b.disabled=S.cash<c;
+    b.querySelector(".cost").innerHTML=$f(c)+"<small>Owned "+S.c[i]+"</small>";
+    b.querySelector("small").textContent="+"+$f(u[2]*m)+"/sec each"+(S.c[i]?" · "+$f(u[2]*m*S.c[i])+"/sec total":"");});
+  CARS.forEach((u,i)=>{const b=carBtns[i],own=S.cars[i];
+    b.classList.toggle("own",!!own);
+    b.disabled=!own&&S.cash<u[1];
+    b.querySelector(".cost").textContent=own?(S.car===i?"Driving":"Select"):$f(u[1]);});
+  const left=Math.ceil((S.race+60000-Date.now())/1000);
+  $("raceBtn").disabled=left>0||race.on;
+  $("raceBtn").textContent=left>0?"RACE IN "+left+"s":"RACE";
+  const nl=Math.ceil((S.nitro-Date.now())/1000);
+  $("nos").hidden=nl<=0;$("nos").textContent="NITRO 2x · "+nl+"s";
+  $("mute").textContent="Sound: "+(S.mute?"off":"on");
+}
+
+/* tapping */
+const stage=$("stage"),car=$("car");
+function float(x,y,txt,cls){const f=document.createElement("div");f.className="float "+(cls||"");f.textContent=txt;f.style.left=x+"px";f.style.top=y+"px";stage.appendChild(f);setTimeout(()=>f.remove(),900)}
+car.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  const v=perTap();S.cash+=v;
+  const r=stage.getBoundingClientRect();
+  float(e.clientX-r.left+(Math.random()*30-15),e.clientY-r.top-10,"+"+$f(v),nitroOn()?"nos":"");
+  car.classList.remove("shake");void car.offsetWidth;car.classList.add("shake");
+  beep(180+Math.random()*60,.05);
+  ui();
+});
+car.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();S.cash+=perTap();ui()}});
+
+/* nitro bubble */
+const bub=$("bubble");
+let nextBub=Date.now()+120000*(.75+Math.random()*.5),bubHide=0;
+function bubbleTick(now){
+  if(bub.hidden&&now>=nextBub&&!race.on){
+    const r=stage.getBoundingClientRect();
+    bub.style.left=(10+Math.random()*Math.max(10,r.width-92))+"px";
+    bub.style.top=(30+Math.random()*Math.max(10,r.height-160))+"px";
+    bub.hidden=false;bubHide=now+12000;beep(990,.15,"triangle");
+  }else if(!bub.hidden&&now>bubHide){bub.hidden=true;nextBub=now+120000*(.75+Math.random()*.5)}
+}
+bub.onclick=()=>{
+  S.nitro=Date.now()+30000;bub.hidden=true;nextBub=Date.now()+120000*(.75+Math.random()*.5);
+  beep(440,.1,"sawtooth");setTimeout(()=>beep(880,.25,"sawtooth"),100);ui();
+};
+
+/* drag race */
+const race={on:false};
+const L=[...document.querySelectorAll(".lights i")];
+function lights(cls){L.forEach((l,i)=>l.className=cls[i]||"")}
+function startRace(){
+  if(race.on||Date.now()<S.race+60000)return;
+  Object.assign(race,{on:true,phase:"lights",green:0,perfect:false,jump:false,p:0,ai:0,first:true});
+  S.race=Date.now();
+  $("race").hidden=false;$("rMsg").textContent="Wait for green…";
+  $("pBar").style.width=$("aBar").style.width="0";$("rTap").textContent="TAP";
+  lights(["r"]);beep(330,.2);
+  race.t1=setTimeout(()=>{lights(["r","y"]);beep(330,.2)},900);
+  race.t2=setTimeout(()=>{
+    lights(["","","g"]);beep(660,.35);race.phase="go";race.green=performance.now();
+    $("rMsg").textContent=race.jump?"Jumped the light! Tap fast!":"GO! Tap fast!";
+    requestAnimationFrame(raceLoop);
+  },1800+Math.random()*1200);
+  ui();
+}
+function raceLoop(t){
+  if(race.phase!=="go")return;
+  const el=t-race.green;
+  race.ai=Math.min(100,el/5000*92+Math.sin(el/300)*1.5);
+  $("aBar").style.width=race.ai+"%";
+  if(el>=5000)return endRace();
+  requestAnimationFrame(raceLoop);
+}
+$("rTap").addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  if(race.phase==="lights"){if(!race.jump){race.jump=true;$("rMsg").textContent="Too early! No launch bonus.";beep(120,.3)}return}
+  if(race.phase!=="go")return;
+  if(race.first){race.first=false;
+    if(!race.jump&&performance.now()-race.green<300){race.perfect=true;race.p+=10;$("rMsg").textContent="PERFECT LAUNCH! Keep tapping!";beep(1200,.15,"triangle")}}
+  race.p=Math.min(100,race.p+3.5);
+  $("pBar").style.width=race.p+"%";
+  beep(200+race.p*4,.03);
+});
+function endRace(){
+  race.phase="done";
+  const win=race.p>=race.ai;
+  let pay=0;
+  if(win){pay=Math.max(50,baseSec()*60)*mult()*(race.perfect?2:1);S.cash+=pay}
+  $("rMsg").textContent=win?"YOU WIN! +"+$f(pay)+(race.perfect?" (perfect launch x2)":""):"Rival wins. Try again in 60s.";
+  $("rTap").textContent="";
+  beep(win?880:150,.4,win?"triangle":"sawtooth");
+  setTimeout(()=>{$("race").hidden=true;race.on=false;lights([]);save();ui();checkDaily()},2200);
+}
+$("raceBtn").onclick=startRace;
+
+/* tabs */
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  const t=b.dataset.tab;
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  ["tap","crew","garage","set"].forEach(id=>$(id).hidden=id!==t);
+  $("shopAd").hidden=!(t==="tap"||t==="crew");
+  $("panel").scrollTop=0;
+});
+
+/* settings */
+const msg=t=>$("setMsg").textContent=t;
+$("mute").onclick=()=>{S.mute=!S.mute;ui();save()};
+$("exp").onclick=()=>{
+  try{$("code").value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$("code").select();msg("Save code ready. Copy it somewhere safe.")}
+  catch(e){msg("Could not create a save code.")}
+};
+$("imp").onclick=()=>{
+  try{S=merge(JSON.parse(decodeURIComponent(escape(atob($("code").value.trim())))));paint();save();ui();msg("Save loaded.")}
+  catch(e){msg("That save code doesn't look right.")}
+};
+$("reset").onclick=()=>{$("conf").hidden=false};
+$("no").onclick=()=>{$("conf").hidden=true};
+$("yes").onclick=()=>{S=fresh();try{localStorage.removeItem(KEY)}catch(e){}$("conf").hidden=true;paint();ui();msg("Progress reset.")};
+
+/* toast */
+function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2700)}
+
+/* share */
+function shareText(){
+  let best=0;CARS.forEach((c,i)=>{if(S.cars[i])best=i});
+  const ps=perSec();
+  const rate=ps>=1?$f(ps)+"/sec":$f(perTap())+"/tap";
+  return "I'm earning "+rate+" in Turbo Tap Racing with my "+CARS[best][0]+" 🏎️ Can you beat me? https://ryderhernandez10-byte.github.io";
+}
+function showShareBox(t){$("shareText").value=t;$("shareBox").hidden=false;try{$("shareText").focus();$("shareText").select()}catch(e){}}
+async function copyShare(t){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);toast("Copied! Paste it to a friend");return}
+  }catch(e){}
+  try{
+    const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();
+    if(ok){toast("Copied! Paste it to a friend");return}
+  }catch(e){}
+  showShareBox(t);
+}
+$("shareBtn").onclick=async()=>{
+  const t=shareText();beep(760,.08,"triangle");
+  if(navigator.share){
+    try{await navigator.share({text:t});return}
+    catch(e){if(e&&e.name==="AbortError")return}
+  }
+  copyShare(t);
+};
+$("shareClose").onclick=()=>{$("shareBox").hidden=true};
+
+/* daily rewards */
+const DAILY=[[100,5],[250,10],[500,15],[1000,20],[2500,30],[5000,45],[10000,60]];
+const pad=n=>(n<10?"0":"")+n;
+const dstr=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>dstr(new Date());
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
+const secNow=()=>perSec()/(nitroOn()?2:1);
+const dailyAmt=day=>{const r=DAILY[day-1];return Math.max(r[0],secNow()*r[1]*60)};
+function nextDay(){return S.lastClaimDate===yesterday()&&S.streak>0&&S.streak<7?S.streak+1:1}
+let dailyDay=0;
+function checkDaily(){
+  if(!$("daily").hidden||race.on||document.hidden)return;
+  if(S.lastClaimDate===today())return;
+  dailyDay=nextDay();
+  const broke=dailyDay===1&&S.streak>0&&S.streak<7&&S.lastClaimDate!==yesterday();
+  $("dailySub").textContent=broke?"You missed a day, so your streak starts again at Day 1.":dailyDay===1?"Come back every day to grow your 7-day streak.":"Day "+dailyDay+" streak! Keep it going.";
+  const box=$("days");box.innerHTML="";
+  DAILY.forEach((r,i)=>{
+    const n=i+1,d=document.createElement("div");
+    d.className="day"+(n<dailyDay?" done":"")+(n===dailyDay?" now":"")+(n===7?" d7":"");
+    const s=document.createElement("span");s.textContent=n<dailyDay?"Day "+n+" ✓":"Day "+n;
+    const b=document.createElement("b");b.textContent=$f(dailyAmt(n));
+    const m=document.createElement("span");m.textContent=n===7?"+ 2x nitro 60s":"or "+r[1]+" min";
+    d.append(s,b,m);box.appendChild(d);
+  });
+  $("claim").textContent="CLAIM "+$f(dailyAmt(dailyDay));
+  $("claim").disabled=false;
+  $("daily").hidden=false;$("claim").focus();
+}
+$("claim").onclick=()=>{
+  if(!dailyDay||S.lastClaimDate===today()){$("daily").hidden=true;return}
+  const amt=dailyAmt(dailyDay);
+  S.cash+=amt;S.streak=dailyDay;S.lastClaimDate=today();
+  if(dailyDay===7)S.nitro=Math.max(S.nitro,Date.now()+60000);
+  $("claim").disabled=true;save();
+  $("daily").hidden=true;
+  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18,"triangle"),i*90));
+  const r=stage.getBoundingClientRect();
+  float(r.width/2,r.height*.4,"+"+$f(amt),"gold");
+  for(let i=0;i<10;i++)setTimeout(()=>float(Math.random()*r.width,r.height*(.3+Math.random()*.5),"$","gold"),i*60);
+  if(dailyDay===7)setTimeout(()=>float(r.width/2,r.height*.6,"NITRO 2x · 60s","nos"),300);
+  const c=$("cash");c.classList.remove("boom");void c.offsetWidth;c.classList.add("boom");
+  dailyDay=0;ui();
+};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkDaily()});
+window.addEventListener("focus",checkDaily);
+window.addEventListener("pageshow",checkDaily);
+
+/* loop */
+let last=Date.now();
+setInterval(()=>{
+  const now=Date.now(),dt=Math.min(5,(now-last)/1000);last=now;
+  S.cash+=perSec()*dt;
+  bubbleTick(now);ui();
+},200);
+setInterval(save,10000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
+paint();ui();checkDaily();
+})();
+</script>
+<script>
+(function(){
+const info=document.getElementById("info"),btn=document.getElementById("infoBtn"),close=document.getElementById("infoClose");
+let back=null;
+function open(e){back=e.currentTarget;info.hidden=false;info.querySelector(".body").scrollTop=0;close.focus()}
+function shut(){info.hidden=true;if(back)back.focus()}
+btn.addEventListener("click",open);
+document.getElementById("aboutLink").addEventListener("click",open);
+close.addEventListener("click",shut);
+info.addEventListener("click",e=>{if(e.target===info)shut()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!info.hidden)shut()});
+})();
+</script>
+</body>
+</html>
